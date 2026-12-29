@@ -1,15 +1,15 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#07152b">
-  <title>С Новым годом!</title>
-  <link rel="stylesheet" href="./style.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>С Новым годом! — AR-поздравление</title>
+  <link rel="stylesheet" href="./style.css" />
   <script type="importmap">
     {
       "imports": {
         "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
         "mindar-image-three": "https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-three.prod.js"
       }
     }
@@ -17,23 +17,27 @@
 </head>
 <body>
   <div id="ar-container"></div>
+
   <main id="intro" class="panel">
-    <div class="eyebrow">НОВОГОДНЕЕ ПРИГЛАШЕНИЕ</div>
+    <p class="eyebrow">НОВОГОДНЕЕ ПРИГЛАШЕНИЕ</p>
     <h1>С Новым годом!</h1>
     <p class="lead">Давайте проведём его вместе!</p>
     <p class="invite">Папэ, приглашаем на семейные посиделки в сушильню!</p>
-    <button id="start">Открыть AR-поздравление</button>
-    <p class="hint">Разреши доступ к камере и наведи её на лицевую сторону открытки. Когда открытка будет распознана, на ней появится новогодняя 3D-сцена.</p>
+    <button id="start" type="button">Открыть AR-поздравление</button>
+    <p class="hint">
+      Разреши доступ к камере и наведи её на лицевую сторону открытки. Когда открытка будет распознана, на ней появится новогодняя 3D-сцена.
+    </p>
   </main>
 
   <section id="message" class="message hidden" aria-live="polite">
     <h2>С Новым годом!</h2>
     <p>Давайте проведём его вместе!</p>
     <p class="final">Ждём тебя на семейных посиделках в сушильне!</p>
-    <button id="replay">Запустить снова</button>
+    <button id="replay" type="button" class="secondary">Запустить снова</button>
   </section>
 
   <div id="status" class="status">Нажми «Открыть AR-поздравление»</div>
+
   <script type="module" src="./app.js"></script>
 </body>
 </html>
