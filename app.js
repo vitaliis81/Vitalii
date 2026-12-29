@@ -18,11 +18,14 @@ function makePuppy() {
   const coat = new THREE.MeshBasicMaterial({ color: 0xf2d99c, toneMapped: false });
   const coatLight = new THREE.MeshBasicMaterial({ color: 0xffe9bd, toneMapped: false });
   const coatShade = new THREE.MeshBasicMaterial({ color: 0xd8b878, toneMapped: false });
+  const earMat = new THREE.MeshBasicMaterial({ color: 0xc29b57, toneMapped: false });
   const muzzleMat = new THREE.MeshBasicMaterial({ color: 0xffedcf, toneMapped: false });
   const noseMat = new THREE.MeshBasicMaterial({ color: 0x111318, toneMapped: false });
-  const eyeMat = new THREE.MeshBasicMaterial({ color: 0x17130f, toneMapped: false });
+  const eyeMat = new THREE.MeshBasicMaterial({ color: 0x14100c, toneMapped: false });
+  const irisMat = new THREE.MeshBasicMaterial({ color: 0x4b2e16, toneMapped: false });
   const shineMat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
   const mouthMat = new THREE.MeshBasicMaterial({ color: 0x49302a, toneMapped: false });
+  const collarMat = new THREE.MeshBasicMaterial({ color: 0xc93b3b, toneMapped: false });
 
   function ellipsoid(parent, material, pos, scale, segments = 24) {
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(1, segments, Math.max(12, segments - 4)), material);
@@ -37,38 +40,57 @@ function makePuppy() {
   ellipsoid(puppy, coatLight, [0, 0.28, 0.42], [0.49, 0.52, 0.31], 28);
   ellipsoid(puppy, coatShade, [0, -0.48, 0.39], [0.49, 0.54, 0.27], 24);
 
+  // Cute festive red collar around the neck for a clearer dog silhouette.
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.41, 0.045, 12, 32), collarMat);
+  collar.position.set(0, 0.44, 0.47);
+  collar.rotation.x = Math.PI / 2 - 0.32;
+  puppy.add(collar);
+
   // Head group: enlarged slightly relative to the body for a cute, expressive look.
   const headGroup = new THREE.Group();
   headGroup.position.set(0, 0.73, 0.58);
   headGroup.scale.setScalar(1.12);
   puppy.add(headGroup);
 
-  // Head, cheeks and muzzle (coordinates relative to headGroup pivot [0, 0.73, 0.58]).
-  ellipsoid(headGroup, coat, [0, 0, 0], [0.52, 0.49, 0.43], 32);
-  ellipsoid(headGroup, coatLight, [0, 0.18, -0.10], [0.40, 0.34, 0.24], 28);
-  ellipsoid(headGroup, muzzleMat, [0, 0.35, -0.10], [0.30, 0.25, 0.20], 28);
-  ellipsoid(headGroup, muzzleMat, [-0.13, 0.39, -0.06], [0.18, 0.16, 0.14], 20);
-  ellipsoid(headGroup, muzzleMat, [0.13, 0.39, -0.06], [0.18, 0.16, 0.14], 20);
-  ellipsoid(headGroup, noseMat, [0, 0.555, -0.02], [0.16, 0.12, 0.105], 24);
-  ellipsoid(headGroup, shineMat, [-0.045, 0.635, 0.025], [0.035, 0.018, 0.018], 12);
+  // Cranium, forehead and cheeks (coordinates relative to headGroup pivot [0, 0.73, 0.58]).
+  ellipsoid(headGroup, coat, [0, 0, 0], [0.52, 0.49, 0.45], 32);
+  ellipsoid(headGroup, coatLight, [0, 0.14, 0.08], [0.40, 0.34, 0.30], 28);
 
-  // Eyes with tiny catchlights.
+  // Extended dog snout / muzzle pointing forward (+Y).
+  ellipsoid(headGroup, muzzleMat, [0, 0.38, -0.05], [0.27, 0.31, 0.21], 28);
+  ellipsoid(headGroup, muzzleMat, [-0.11, 0.43, -0.04], [0.16, 0.19, 0.14], 20);
+  ellipsoid(headGroup, muzzleMat, [0.11, 0.43, -0.04], [0.16, 0.19, 0.14], 20);
+  ellipsoid(headGroup, noseMat, [0, 0.62, 0.03], [0.15, 0.11, 0.105], 24);
+  ellipsoid(headGroup, shineMat, [-0.04, 0.68, 0.08], [0.036, 0.02, 0.02], 12);
+
+  // Prominent, expressive dog eyes positioned clearly on the front-upper face (+Y/+Z).
   for (const side of [-1, 1]) {
-    ellipsoid(headGroup, eyeMat, [side * 0.235, 0.18, 0.24], [0.055, 0.045, 0.055], 18);
-    ellipsoid(headGroup, shineMat, [side * 0.25, 0.21, 0.278], [0.016, 0.012, 0.016], 10);
+    // Soft brow ridge above each eye
+    const brow = ellipsoid(headGroup, coatShade, [side * 0.21, 0.27, 0.33], [0.09, 0.045, 0.04], 16);
+    brow.rotation.z = side * -0.22;
+
+    // Large dark eye ball sitting proud of the face surface so it is always visible
+    ellipsoid(headGroup, irisMat, [side * 0.21, 0.31, 0.25], [0.082, 0.082, 0.082], 22);
+    ellipsoid(headGroup, eyeMat, [side * 0.215, 0.335, 0.265], [0.068, 0.068, 0.068], 20);
+
+    // Bright primary and secondary catchlights so the eyes sparkle
+    ellipsoid(headGroup, shineMat, [side * 0.195, 0.385, 0.305], [0.026, 0.022, 0.026], 12);
+    ellipsoid(headGroup, shineMat, [side * 0.235, 0.365, 0.245], [0.013, 0.012, 0.013], 10);
   }
-  // A subtle curved-looking smile made from a short dark capsule-like line.
-  const smile = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.012, 8, 24, Math.PI), mouthMat);
-  smile.position.set(0, 0.33, -0.19);
+
+  // A subtle curved-looking smile under the muzzle.
+  const smile = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.014, 8, 24, Math.PI), mouthMat);
+  smile.position.set(0, 0.42, -0.17);
   smile.rotation.x = Math.PI;
   headGroup.add(smile);
 
-  // Soft floppy ears, slightly darker than the coat.
+  // Soft floppy retriever ears framing the sides of the head.
   for (const side of [-1, 1]) {
-    const ear = ellipsoid(headGroup, coatShade, [side * 0.43, -0.03, -0.10], [0.20, 0.34, 0.13], 24);
-    ear.rotation.z = side * -0.34;
-    const earInner = ellipsoid(headGroup, coat, [side * 0.45, 0.0, 0.005], [0.12, 0.23, 0.035], 20);
-    earInner.rotation.z = side * -0.34;
+    const ear = ellipsoid(headGroup, earMat, [side * 0.46, 0.02, -0.04], [0.18, 0.36, 0.17], 24);
+    ear.rotation.z = side * -0.26;
+    ear.rotation.y = side * 0.18;
+    const earInner = ellipsoid(headGroup, coatShade, [side * 0.43, 0.06, 0.05], [0.11, 0.24, 0.05], 20);
+    earInner.rotation.z = side * -0.26;
   }
 
   // Front legs stretched forward with paws resting on the card.
@@ -81,10 +103,19 @@ function makePuppy() {
     haunch.rotation.z = side * 0.42;
     ellipsoid(puppy, coatLight, [side * 0.48, -0.96, 0.17], [0.18, 0.25, 0.13], 20);
   }
-  // Tail curled gently to one side behind the puppy.
-  const tail = ellipsoid(puppy, coatLight, [0.48, -1.02, 0.42], [0.15, 0.43, 0.14], 22);
-  tail.rotation.z = -0.72;
-  const tailTip = ellipsoid(puppy, coatLight, [0.68, -1.28, 0.40], [0.16, 0.20, 0.13], 20);
+
+  // Raised, clearly visible tail pivot at the rear of the body so it can wag happily!
+  const tailPivot = new THREE.Group();
+  tailPivot.position.set(0, -0.98, 0.48);
+  tailPivot.rotation.z = -0.35;
+  puppy.add(tailPivot);
+
+  const tailBase = ellipsoid(tailPivot, coat, [0, -0.24, 0.16], [0.15, 0.34, 0.15], 22);
+  tailBase.rotation.x = -0.52;
+  const tailMid = ellipsoid(tailPivot, coatLight, [0, -0.50, 0.36], [0.14, 0.28, 0.14], 20);
+  tailMid.rotation.x = -0.78;
+  const tailTip = ellipsoid(tailPivot, coatLight, [0, -0.68, 0.56], [0.13, 0.18, 0.13], 18);
+  tailTip.rotation.x = -0.95;
 
   // Fine tufts along the chest and crown add a soft, fluffy silhouette.
   for (let i = 0; i < 9; i++) {
@@ -94,6 +125,7 @@ function makePuppy() {
   }
 
   puppy.userData.head = headGroup;
+  puppy.userData.tail = tailPivot;
   return puppy;
 }
 
@@ -107,11 +139,10 @@ function buildScene() {
 
   const anchor = mindarThree.addAnchor(0);
   const content = new THREE.Group();
-  // Rotate 90 degrees clockwise from top view (+Z axis) so the nose points toward the viewer.
-  // Scale the entire scene up 2x (0.155 -> 0.31) while keeping relative positions intact.
+  // Scaled down by 1.5x compared to previous version (0.31 / 1.5 ≈ 0.207).
   content.rotation.z = -Math.PI;
-  content.scale.setScalar(0.31);
-  content.position.set(0, 0, 0.11);
+  content.scale.setScalar(0.207);
+  content.position.set(0, 0, 0.073);
   anchor.group.add(content);
 
   const puppy = makePuppy();
@@ -153,6 +184,17 @@ function buildScene() {
     elapsed += dt;
     puppy.rotation.z = Math.sin(elapsed * 0.7) * 0.012;
     puppy.position.z = Math.sin(elapsed * 1.1) * 0.012;
+
+    // Gentle, happy tail wagging animation
+    if (puppy.userData.tail) {
+      puppy.userData.tail.rotation.z = -0.35 + Math.sin(elapsed * 6.5) * 0.42;
+    }
+
+    // Subtle affectionate head tilt
+    if (puppy.userData.head) {
+      puppy.userData.head.rotation.y = Math.sin(elapsed * 1.4) * 0.06;
+    }
+
     for (const item of flakes) {
       const p = item.mesh.position;
       p.z -= item.speed * dt;
